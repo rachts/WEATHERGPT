@@ -1135,6 +1135,10 @@ export async function injectJudgeSevereAlert(
   district: string = "Raigad",
   state: string = "Maharashtra"
 ): Promise<{ alert: IMDWarningProduct; dissemination: DisseminationResult }> {
+  if (isProduction() && process.env.ENABLE_JUDGE_DEMO !== "true") {
+    throw new Error("Judge mode mock alert injection is disabled in production.");
+  }
+
   const districtInfo = findDistrictInfo(district, state);
   const districtName = districtInfo ? districtInfo.name : district;
   const districtCode = districtInfo ? districtInfo.districtCode : `IN-${district.toUpperCase()}`;
