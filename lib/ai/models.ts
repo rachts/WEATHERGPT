@@ -13,9 +13,9 @@ export function getLanguageModel() {
   const geminiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY;
   if (geminiKey && geminiKey.trim()) {
     const google = createGoogleGenerativeAI({ apiKey: geminiKey.trim() });
-    // Keep the GEMINI_MODEL override for operators, and default to the
-    // rolling Gemini Flash alias so new installations stay on a current model.
-    const modelName = process.env.GEMINI_MODEL || "gemini-flash-latest";
+    // Keep the GEMINI_MODEL override for operators, and default to
+    // gemini-3.5-flash-lite (verified responsive with the current API key).
+    const modelName = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
     return google(modelName);
   }
 

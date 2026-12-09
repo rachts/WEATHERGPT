@@ -63,6 +63,43 @@ function extractMessageText(message: ChatMessageLike): string {
   return "";
 }
 
+function hasToolInvocationInProgress(message: { parts?: unknown[] }): {
+  inProgress: boolean;
+  district?: string;
+} {
+  if (!Array.isArray(message.parts)) return { inProgress: false };
+  for (const rawPart of message.parts) {
+    if (!rawPart || typeof rawPart !== "object") continue;
+    const part = rawPart as { type?: unknown; state?: unknown; input?: unknown };
+    const type = typeof part.type === "string" ? part.type : "";
+    const isToolPart =
+      type.startsWith("tool-") || type === "dynamic-tool" || type === "tool-invocation";
+    if (!isToolPart) continue;
+    const state = typeof part.state === "string" ? part.state : "";
+    const isFinished =
+      state === "output-available" ||
+      state === "output-error" ||
+      state === "output-denied" ||
+      state === "result";
+    if (!isFinished) {
+      const inputObj =
+        part.input && typeof part.input === "object"
+          ? (part.input as { district?: unknown; location?: unknown; city?: unknown })
+          : undefined;
+      const district =
+        typeof inputObj?.district === "string"
+          ? inputObj.district
+          : typeof inputObj?.location === "string"
+          ? inputObj.location
+          : typeof inputObj?.city === "string"
+          ? inputObj.city
+          : undefined;
+      return { inProgress: true, district };
+    }
+  }
+  return { inProgress: false };
+}
+
 function cleanTextForSpeech(markdown: string): string {
   return markdown
     .replace(/[*_#`~>]/g, "")
@@ -431,8 +468,14 @@ export default function ChatInterface() {
             </div>
           </div>
         ) : (
-          messages.map((m) => {
+          messages.map((m, idx) => {
             const messageText = extractMessageText(m);
+            const isLatestAssistant = m.role === "assistant" && idx === messages.length - 1;
+            const isPendingAssistant =
+              isLatestAssistant && isLoading && messageText.trim().length === 0;
+            const toolStatus = isPendingAssistant
+              ? hasToolInvocationInProgress(m as { parts?: unknown[] })
+              : { inProgress: false };
             return (
               <div
                 key={m.id}
@@ -461,6 +504,15 @@ export default function ChatInterface() {
                 >
                   {m.role === "user" ? (
                     <p className="whitespace-pre-wrap">{messageText}</p>
+                  ) : isPendingAssistant ? (
+                    <div className="text-xs text-text-secondary flex items-center space-x-2">
+                      <span className="w-2 h-2 rounded-full bg-primary animate-ping" />
+                      <span>
+                        {toolStatus.inProgress
+                          ? `Fetching IMD data for ${toolStatus.district || activeLoc.district}…`
+                          : "Thinking…"}
+                      </span>
+                    </div>
                   ) : (
                     <>
                       <div className="prose prose-sm max-w-none text-text-primary prose-headings:text-text-primary prose-strong:text-primary">

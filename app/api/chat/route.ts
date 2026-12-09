@@ -312,6 +312,15 @@ export async function POST(req: NextRequest) {
           let emittedText = false;
           let streamErrored = false;
           let emittedStart = false;
+          const timeoutController = new AbortController();
+          const timeoutId = setTimeout(() => {
+            timeoutController.abort(
+              new DOMException("LLM stream timed out after 25s", "TimeoutError")
+            );
+          }, 25_000);
+          const llmAbortSignal = req.signal
+            ? AbortSignal.any([req.signal, timeoutController.signal])
+            : timeoutController.signal;
 
           try {
             const result = streamText({
@@ -321,6 +330,7 @@ export async function POST(req: NextRequest) {
               tools: { getWeather },
               temperature: MODEL_GENERATION_CONFIG.temperature,
               stopWhen: isStepCount(3),
+              abortSignal: llmAbortSignal,
               onFinish: async ({ text }) => {
                 if (streamErrored && !text.trim()) return;
                 await persistChatExchange(activeSessionId, userQuery, text, {
@@ -333,6 +343,16 @@ export async function POST(req: NextRequest) {
                   correlationId,
                   error: error instanceof Error ? error.message : String(error),
                 });
+              },
+              onAbort: ({ reason }) => {
+                logger.warn("LLM streaming aborted", {
+                  correlationId,
+                  timedOut: timeoutController.signal.aborted,
+                  reason: reason instanceof Error ? reason.message : String(reason ?? "aborted"),
+                });
+                if (!emittedText) {
+                  streamErrored = true;
+                }
               },
             });
 
@@ -350,18 +370,41 @@ export async function POST(req: NextRequest) {
             });
 
             const reader = uiStream.getReader();
+            const timeoutAbortPromise = new Promise<{ timeoutAborted: true }>((resolve) => {
+              if (timeoutController.signal.aborted) {
+                resolve({ timeoutAborted: true });
+                return;
+              }
+              timeoutController.signal.addEventListener(
+                "abort",
+                () => resolve({ timeoutAborted: true }),
+                { once: true }
+              );
+            });
             try {
               while (true) {
-                const { done, value } = await reader.read();
+                const outcome = await Promise.race([
+                  reader.read().then((r) => ({ timeoutAborted: false as const, ...r })),
+                  timeoutAbortPromise,
+                ]);
+                if (outcome.timeoutAborted) {
+                  if (!emittedText) {
+                    streamErrored = true;
+                  }
+                  await reader.cancel().catch(() => {});
+                  break;
+                }
+
+                const { done, value } = outcome;
                 if (done) break;
 
                 if (value.type === "text-delta" && value.delta.length > 0) {
                   emittedText = true;
                 }
 
-                if (value.type === "error") {
-                  streamErrored = true;
+                if (value.type === "error" || value.type === "abort") {
                   if (!emittedText) {
+                    streamErrored = true;
                     await reader.cancel().catch(() => {});
                     break;
                   }
@@ -381,9 +424,11 @@ export async function POST(req: NextRequest) {
               correlationId,
               error: err instanceof Error ? err.message : String(err),
             });
+          } finally {
+            clearTimeout(timeoutId);
           }
 
-          if (streamErrored && !emittedText) {
+          if (streamErrored && !emittedText && !req.signal?.aborted) {
             const fallbackText = await generateDeterministicBriefing(
               modelMessages,
               activeDistrict
