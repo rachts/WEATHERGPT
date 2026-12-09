@@ -15,6 +15,7 @@ import { logger } from "@/lib/utils/logger";
 import { prisma } from "@/lib/prisma";
 
 import { findDistrictInfo } from "@/lib/utils/location";
+import { isProduction } from "@/lib/config/environment";
 
 export const dynamic = "force-dynamic";
 
@@ -91,6 +92,18 @@ export async function GET(req: NextRequest) {
     // Judge Mode demonstration shortcut: injects Red Tier Severe Cyclonic Storm alert
     const isJudgeMode = searchParams.get("judgeMode") === "true" || searchParams.get("mock") === "true";
     if (isJudgeMode) {
+      if (isProduction() && process.env.ENABLE_JUDGE_DEMO !== "true") {
+        return NextResponse.json(
+          {
+            error: {
+              code: "JUDGE_MODE_DISABLED",
+              message: "Judge mode mock alert injection is disabled in production.",
+              requestId: correlationId,
+            },
+          },
+          { status: 403 }
+        );
+      }
       const { injectJudgeSevereAlert } = await import("@/lib/services/alerts");
       const { alert, dissemination } = await injectJudgeSevereAlert(district, state);
       return NextResponse.json(

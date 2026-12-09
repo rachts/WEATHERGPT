@@ -2,7 +2,7 @@
 // Streams tool-calling meteorologist responses with multi-turn conversation memory.
 
 import { NextRequest, NextResponse } from "next/server";
-import { streamText, createUIMessageStreamResponse, isStepCount, type ModelMessage } from "ai";
+import { streamText, createUIMessageStream, createUIMessageStreamResponse, isStepCount, type ModelMessage } from "ai";
 import { getLanguageModel, MODEL_GENERATION_CONFIG } from "@/lib/ai/models";
 import { METEOROLOGIST_SYSTEM_PROMPT } from "@/lib/ai/prompts";
 import { getWeather } from "@/lib/ai/tools";
@@ -24,6 +24,7 @@ import { getOrCreateChatSession, persistChatExchange } from "@/lib/services/chat
 import { z } from "zod";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const chatMessageSchema = z.object({
   role: z.enum(["user", "assistant", "system"]).default("user"),
@@ -305,36 +306,118 @@ export async function POST(req: NextRequest) {
 
     // If model is configured with valid API key, run Vercel AI SDK tool calling
     if (model) {
-      const result = streamText({
-        model,
-        system: systemPrompt,
-        messages: messages as unknown as ModelMessage[],
-        tools: { getWeather },
-        temperature: MODEL_GENERATION_CONFIG.temperature,
-        stopWhen: isStepCount(3),
-        onFinish: async ({ text }) => {
-          await persistChatExchange(activeSessionId, userQuery, text, {
-            intent: extracted.intent,
-          });
-        },
-        onError: ({ error }) => {
-          logger.warn("LLM streaming error intercepted", {
-            correlationId,
-            error: (error as Error).message,
-          });
-        },
-      });
+      const modelMessages = messages.filter((m) => m.content.trim().length > 0);
+      const stream = createUIMessageStream({
+        execute: async ({ writer }) => {
+          let emittedText = false;
+          let streamErrored = false;
+          let emittedStart = false;
 
-      return result.toUIMessageStreamResponse({
-        headers: {
-          "X-Session-Id": activeSessionId,
+          try {
+            const result = streamText({
+              model,
+              system: systemPrompt,
+              messages: modelMessages as unknown as ModelMessage[],
+              tools: { getWeather },
+              temperature: MODEL_GENERATION_CONFIG.temperature,
+              stopWhen: isStepCount(3),
+              onFinish: async ({ text }) => {
+                if (streamErrored && !text.trim()) return;
+                await persistChatExchange(activeSessionId, userQuery, text, {
+                  intent: extracted.intent,
+                });
+              },
+              onError: ({ error }) => {
+                streamErrored = true;
+                logger.warn("LLM streaming error intercepted", {
+                  correlationId,
+                  error: error instanceof Error ? error.message : String(error),
+                });
+              },
+            });
+
+            const uiStream = result.toUIMessageStream({
+              onError: (error) => {
+                if (!streamErrored) {
+                  logger.warn("LLM UI stream error sent to client", {
+                    correlationId,
+                    error: error instanceof Error ? error.message : String(error),
+                  });
+                }
+                streamErrored = true;
+                return "The weather AI provider is temporarily unavailable. Please try again, or remove the provider key to use offline demo mode.";
+              },
+            });
+
+            const reader = uiStream.getReader();
+            try {
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+
+                if (value.type === "text-delta" && value.delta.length > 0) {
+                  emittedText = true;
+                }
+
+                if (value.type === "error") {
+                  streamErrored = true;
+                  if (!emittedText) {
+                    await reader.cancel().catch(() => {});
+                    break;
+                  }
+                }
+
+                if (value.type === "start") {
+                  emittedStart = true;
+                }
+                writer.write(value);
+              }
+            } finally {
+              reader.releaseLock();
+            }
+          } catch (err) {
+            streamErrored = true;
+            logger.warn("LLM execution threw before completing stream", {
+              correlationId,
+              error: err instanceof Error ? err.message : String(err),
+            });
+          }
+
+          if (streamErrored && !emittedText) {
+            const fallbackText = await generateDeterministicBriefing(
+              modelMessages,
+              activeDistrict
+            );
+
+            await persistChatExchange(activeSessionId, userQuery, fallbackText, {
+              intent: extracted.intent,
+            });
+
+            if (!emittedStart) {
+              writer.write({ type: "start" });
+            }
+            const id = crypto.randomUUID();
+            writer.write({ type: "start-step" });
+            writer.write({ type: "text-start", id });
+            writer.write({ type: "text-delta", id, delta: fallbackText });
+            writer.write({ type: "text-end", id });
+            writer.write({ type: "finish-step" });
+            writer.write({ type: "finish", finishReason: "stop" });
+          }
         },
         onError: (error) => {
-          logger.warn("LLM UI stream error sent to client", {
+          logger.warn("LLM UI stream wrapper error", {
             correlationId,
             error: error instanceof Error ? error.message : String(error),
           });
           return "The weather AI provider is temporarily unavailable. Please try again, or remove the provider key to use offline demo mode.";
+        },
+      });
+
+      return createUIMessageStreamResponse({
+        stream,
+        headers: {
+          "X-Session-Id": activeSessionId,
         },
       });
     }

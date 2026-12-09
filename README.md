@@ -588,7 +588,7 @@ Converting early-stage prototype disclosures into a clear, verifiable multi-phas
 - **Offline & PWA Engine**: [Serwist v9](https://serwist.pages.dev/) (`@serwist/next`), Service Worker Shell Caching
 - **Geospatial & Mapping**: [MapLibre GL v4.7](https://maplibre.org/), GeoJSON, CartoDB Voyager
 - **Satellite & Radar Feeds**: NASA GIBS (VIIRS TrueColor 250m), IMD INSAT-3D/3DR (CTBT, IR1, VIS, WV), MoES DWR Network
-- **AI & Speech**: Google Gemini (`@google/genai`), Native Web Speech API (`SpeechRecognition` & `SpeechSynthesis`)
+- **AI & Speech**: Google Gemini (`@ai-sdk/google`), Native Web Speech API (`SpeechRecognition` & `SpeechSynthesis`)
 - **Database & Storage**: [Prisma ORM v5](https://www.prisma.io/), PostgreSQL + pgvector, Local JSON Cache
 - **Testing & Verification**: Tsx, Node Test Assertions, Automated 25-Gate CI Suite
 

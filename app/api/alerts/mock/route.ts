@@ -1,10 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { injectJudgeSevereAlert } from "@/lib/services/alerts";
+import { isProduction } from "@/lib/config/environment";
 import { logger } from "@/lib/utils/logger";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
+  if (isProduction() && process.env.ENABLE_JUDGE_DEMO !== "true") {
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Mock alert injection is disabled in production.",
+      },
+      { status: 403 }
+    );
+  }
+
   try {
     const body = await req.json().catch(() => ({}));
     const district = typeof body?.district === "string" ? body.district : "Raigad";
@@ -35,6 +46,16 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
+  if (isProduction() && process.env.ENABLE_JUDGE_DEMO !== "true") {
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Mock alert injection is disabled in production.",
+      },
+      { status: 403 }
+    );
+  }
+
   const { searchParams } = new URL(req.url);
   const district = searchParams.get("district") || "Raigad";
   const state = searchParams.get("state") || "Maharashtra";

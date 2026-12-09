@@ -414,11 +414,13 @@ async function fetchImdWeather(
 
   const roundedDistance = Math.round(bestDist);
   const isFarStation = roundedDistance > 50;
-  const imdQuality: DataQuality = isFarStation ? "ESTIMATED" : (isRainEstimated ? "ESTIMATED" : "OBSERVED");
+  const issueTime = bestStation.update_time ? normalizeImdTimestamp(bestStation.update_time).isoString : null;
+  const obsAgeMs = issueTime ? Date.now() - new Date(issueTime).getTime() : Infinity;
+  const isStale = obsAgeMs > 3 * 3600 * 1000;
+  const imdQuality: DataQuality = (isFarStation || isRainEstimated || isStale) ? "ESTIMATED" : "OBSERVED";
   const sourceProduct = isFarStation
     ? `IMD Surface Observation (Regional Estimate: ${bestStation.station}, ${roundedDistance} km) via MoES GeoServer`
     : `IMD Surface Observation (Station: ${bestStation.station}, ${roundedDistance} km) via MoES GeoServer`;
-  const issueTime = bestStation.update_time ? normalizeImdTimestamp(bestStation.update_time).isoString : null;
   const nowIso = new Date().toISOString();
   const validUntil = new Date(Date.now() + 6 * 3600 * 1000).toISOString();
 

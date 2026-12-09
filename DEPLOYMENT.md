@@ -25,8 +25,8 @@ Create a production `.env.production` file on your host or inject these variable
 | `DATABASE_URL` | Yes | `postgresql://user:pass@host:5432/weathergpt?schema=public&connection_limit=10&pool_timeout=20` | PostgreSQL connection string. |
 | `ALERT_INGESTION_TOKEN` | Yes | Min 32 hex chars (`openssl rand -hex 32`) | Timing-safe token protecting `POST /api/alerts`. |
 | `NEXT_PUBLIC_APP_URL` | Yes | `https://your-domain.com` | Public host URL used for canonical metadata and CSP headers. |
-| `GEMINI_API_KEY` | Optional | `AIzaSy...` | Primary LLM key for conversational briefing (`gemini-3.6-flash`). |
-| `GOOGLE_GENERATIVE_AI_API_KEY` | Optional | `AIzaSy...` | Alias for Gemini API key. |
+| `GEMINI_API_KEY` | Optional | `AQ....` (AI Studio key) | Primary LLM key for conversational briefing (`gemini-flash-latest`; AI Studio now issues `AQ.`-prefixed restricted keys, as legacy `AIza...` unrestricted keys stop working). |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | Optional | `AQ....` (AI Studio key) | Alias for Gemini API key (`AQ.`-prefixed AI Studio key). |
 | `OPENAI_API_KEY` | Optional | `sk-...` | Fallback LLM provider key. |
 | `UPSTASH_REDIS_REST_URL` | Optional | `https://...upstash.io` | Distributed sliding-window rate limiting & multi-region cache. |
 | `UPSTASH_REDIS_REST_TOKEN` | Optional | Token string | Upstash Redis REST token. |
