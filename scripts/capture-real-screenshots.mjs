@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CHROME_PATH = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
-const OUT_DIR = path.resolve(__dirname, '../public/screenshots');
+const OUT_DIR = path.resolve(__dirname, '../DOCS/screenshots');
 
 async function captureAll() {
   console.log('Launching Chrome from:', CHROME_PATH);

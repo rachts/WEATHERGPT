@@ -65,7 +65,7 @@
 Start with the [Demo Runbook](DEMO.md), or use the [Deployment Runbook](DEPLOYMENT.md) for production and container operations.
 
 <div align="center">
-  <img src="./public/screenshots/02_home_dashboard_desktop.png" alt="WeatherGPT Kisan Dashboard displaying real-time Raigad district weather telemetry, temperature 30°C, humidity 81%, IMD Alibag station observation, and ICAR-CRIDA deterministic agronomic advisory banner" width="100%"/>
+  <img src="./DOCS/screenshots/02_home_dashboard_desktop.png" alt="WeatherGPT Kisan Dashboard displaying real-time Raigad district weather telemetry, temperature 30°C, humidity 81%, IMD Alibag station observation, and ICAR-CRIDA deterministic agronomic advisory banner" width="100%"/>
 </div>
 
 > **Weather information in India is scattered across fragmented portals, static PDF bulletins, raw satellite feeds, and complex GIS viewers. Rural farmers cannot afford to parse meteorological jargon when an Arabian Sea cyclone or pre-monsoon hailstorm threatens their standing crops.** WeatherGPT bridges the critical last-mile gap: ask in spoken Hindi, Tamil, or English, and receive institutional IMD meteorological telemetry, deterministic crop spray/irrigation windows, live TrueColor satellite imagery, and life-critical alerts in under 2 seconds on a 3G network.
@@ -82,36 +82,36 @@ Start with the [Demo Runbook](DEMO.md), or use the [Deployment Runbook](DEPLOYME
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="./public/screenshots/02_home_dashboard.png" alt="Hyperlocal Kisan Dashboard showing live temperature 30°C, humidity 81%, surface wind 14.8 km/h, IMD Alibag station observation, and ICAR-CRIDA agromet spray advisory" width="100%"/>
+      <img src="./DOCS/screenshots/02_home_dashboard.png" alt="Hyperlocal Kisan Dashboard showing live temperature 30°C, humidity 81%, surface wind 14.8 km/h, IMD Alibag station observation, and ICAR-CRIDA agromet spray advisory" width="100%"/>
       <br/><b>Hyperlocal Kisan Dashboard</b><br/>
       <sub>Live telemetry (temp, humidity, surface wind, precipitation probability), active warning banner, nowcast summary, and ICAR agromet advisory window.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="./public/screenshots/03_chat_active.png" alt="Multilingual Conversational Assistant interface showing voice/text query in Hindi and English with grounded IMD forecast and Verified IMD Grounding badge" width="100%"/>
+      <img src="./DOCS/screenshots/03_chat_active.png" alt="Multilingual Conversational Assistant interface showing voice/text query in Hindi and English with grounded IMD forecast and Verified IMD Grounding badge" width="100%"/>
       <br/><b>Multilingual Conversational Assistant</b><br/>
       <sub>Voice-first natural language interaction in Hindi, Tamil, and English with on-device Web Speech capture, TTS read-aloud, and verified IMD product citations.</sub>
     </td>
   </tr>
   <tr>
     <td align="center">
-      <img src="./public/screenshots/10_satellite_truecolor.png" alt="Real TrueColor Earth Observation Satellite Map powered by NASA VIIRS 250m daily composite centered on active district with synoptic depression tracking HUD" width="100%"/>
+      <img src="./DOCS/screenshots/10_satellite_truecolor.png" alt="Real TrueColor Earth Observation Satellite Map powered by NASA VIIRS 250m daily composite centered on active district with synoptic depression tracking HUD" width="100%"/>
       <br/><b>Real TrueColor Satellite Imagery</b><br/>
       <sub>NASA VIIRS 250m high-resolution daily Earth Observation composite centered on the user's active district with dynamic Synoptic Depression Distance HUD.</sub>
     </td>
     <td align="center">
-      <img src="./public/screenshots/11_satellite_insat.png" alt="Official IMD INSAT-3D and 3DR Geostationary Suite showing thermal cloud top temperature CTBT with mathematical projection reticle targeting district and depression vortex" width="100%"/>
+      <img src="./DOCS/screenshots/11_satellite_insat.png" alt="Official IMD INSAT-3D and 3DR Geostationary Suite showing thermal cloud top temperature CTBT with mathematical projection reticle targeting district and depression vortex" width="100%"/>
       <br/><b>Official IMD INSAT-3D/3DR Suite</b><br/>
       <sub>Direct geostationary feeds (CTBT, IR1, VIS, WV, and 6h animated loops) with mathematical projection reticle pinpointing the district and cyclonic depression vortex.</sub>
     </td>
   </tr>
   <tr>
     <td align="center">
-      <img src="./public/screenshots/13_radar_doppler.png" alt="Doppler Weather Radar DWR hub with interactive MapLibre GIS precipitation reflectivity layer and 50 to 250 km geodesic range rings across 10 official IMD radar stations" width="100%"/>
+      <img src="./DOCS/screenshots/13_radar_doppler.png" alt="Doppler Weather Radar DWR hub with interactive MapLibre GIS precipitation reflectivity layer and 50 to 250 km geodesic range rings across 10 official IMD radar stations" width="100%"/>
       <br/><b>Doppler Weather Radar (DWR) Hub</b><br/>
       <sub>Interactive GIS precipitation map with geodesic range rings (50–250 km) + direct high-resolution scans from 10 primary IMD radar stations.</sub>
     </td>
     <td align="center">
-      <img src="./public/screenshots/07_alerts_and_warnings.png" alt="4-Tier Impact Warnings Center displaying color-coded Green, Yellow, Orange, and Red alerts with 100% verbatim official IMD bulletin text and multi-channel dissemination routing" width="100%"/>
+      <img src="./DOCS/screenshots/07_alerts_and_warnings.png" alt="4-Tier Impact Warnings Center displaying color-coded Green, Yellow, Orange, and Red alerts with 100% verbatim official IMD bulletin text and multi-channel dissemination routing" width="100%"/>
       <br/><b>4-Tier Impact Warnings Center</b><br/>
       <sub>IMD impact-based color-coded warning system (Green, Yellow, Orange, Red) delivering 100% verbatim text with multi-channel dissemination routing.</sub>
     </td>
@@ -128,9 +128,9 @@ Three institutional flagships, five operational headliners, and an entire agricu
 
 <table>
 <tr>
-  <td width="33%"><img src="./public/screenshots/03_chat_active.png" alt="Voice-First Conversational Weather Assistant with on-device speech recognition in Hindi, Tamil, and English" width="100%"/></td>
-  <td width="33%"><img src="./public/screenshots/10_satellite_truecolor.png" alt="Real TrueColor Satellite Imagery from NASA VIIRS 250m composite with synoptic tracking HUD" width="100%"/></td>
-  <td width="33%"><img src="./public/screenshots/06_forecast_and_advisory.png" alt="Deterministic ICAR-CRIDA Agromet Advisory and 7-Day Forecast" width="100%"/></td>
+  <td width="33%"><img src="./DOCS/screenshots/03_chat_active.png" alt="Voice-First Conversational Weather Assistant with on-device speech recognition in Hindi, Tamil, and English" width="100%"/></td>
+  <td width="33%"><img src="./DOCS/screenshots/10_satellite_truecolor.png" alt="Real TrueColor Satellite Imagery from NASA VIIRS 250m composite with synoptic tracking HUD" width="100%"/></td>
+  <td width="33%"><img src="./DOCS/screenshots/06_forecast_and_advisory.png" alt="Deterministic ICAR-CRIDA Agromet Advisory and 7-Day Forecast" width="100%"/></td>
 </tr>
 <tr>
   <td align="center">🎙️ <b>Voice-First Rural AI Engine</b><br/><sub>On-device Web Speech API · Hindi / Tamil / English · Sub-2s latency · Zero cloud speech cost</sub></td>
@@ -558,9 +558,7 @@ Comprehensive architectural, operational, and institutional guides are available
 | [**Acceptance Gate Checklist**](DOCS/CHECKLIST.md) | QA & Institutional Auditors | 25 verification gates, zero-hallucination mandate, grep audits, and Tele MANAS interception tests. |
 | [**Rural Design System (v2)**](DOCS/Design_v2.md) | UI/UX Designers & Accessibility | Deep Moss palette (`#2D5016`), high-contrast typography, color-blind accessible alerts, and zero bold tags. |
 | [**Product Requirements (PRD)**](DOCS/PRD.md) | Product Managers & MoES Officers | Institutional requirements, farmer user personas, disaster warning escalation, and Indic language matrix. |
-| [**Engineering Delivery Phases**](DOCS/Phases.md) | Technical Leadership | Phase 1 (Core SIH), Phase 2 (Hardening & Hard Fault Isolation), and Phase 3 (MoES scale). |
 | [**Core Architectural Rules**](DOCS/Rules.md) | Open-Source Contributors | Zero-fabrication law, verbatim warning passthrough, deterministic agromet matching, and PII masking. |
-| [**System Memory & State**](DOCS/Memory.md) | Full-Stack Developers | Session continuity, CG-NAT rate limiting hash, IndexedDB offline store, and state reconciliation. |
 
 ---
 

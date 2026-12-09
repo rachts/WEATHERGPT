@@ -34,7 +34,6 @@ pnpm-debug.log*
 .env.local
 .env.production
 .env.demo
-.env.example
 
 
 # vercel
@@ -69,3 +68,9 @@ next-env.d.ts
 
 # agent state
 AGENT_STATE.md
+
+# AI agent / tooling artifacts
+.opencode/
+FIX_PACK*.md
+GEMINI_DIAGNOSTIC*.md
+CHAT_UX_FIX_REPORT*.md
